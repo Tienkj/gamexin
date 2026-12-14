@@ -3,6 +3,7 @@ extends CanvasLayer
 var cheat_enabled := false
 var show_full_magazine := false
 var tracked_spawner: ShellSpawner
+var panel_root: PanelContainer
 var button: Button
 var readout: Label
 var actions: VBoxContainer
@@ -10,24 +11,34 @@ var previous_mouse_mode := Input.MOUSE_MODE_CAPTURED
 
 func _ready() -> void:
 	layer = 100
-	var panel := VBoxContainer.new()
-	panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	panel.offset_left = -230
-	panel.offset_right = -12
-	panel.offset_top = 12
-	panel.add_theme_constant_override("separation", 4)
-	add_child(panel)
+	panel_root = PanelContainer.new()
+	panel_root.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	panel_root.offset_left = -248
+	panel_root.offset_right = -12
+	panel_root.offset_top = 12
+	panel_root.offset_bottom = 54
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.04, 0.04, 0.04, 0.92)
+	panel_style.border_color = Color(0.8, 0.12, 0.12, 1.0)
+	panel_style.set_border_width_all(1)
+	panel_style.set_content_margin_all(4)
+	panel_root.add_theme_stylebox_override("panel", panel_style)
+	add_child(panel_root)
+
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation", 3)
+	panel_root.add_child(stack)
 
 	button = Button.new()
-	button.text = "GIAN LẬN: TẮT"
+	button.text = "HACK: TẮT"
 	button.tooltip_text = "Bật bảng hack (F6)"
 	button.add_theme_font_size_override("font_size", 12)
 	button.pressed.connect(_toggle_cheat)
-	panel.add_child(button)
+	stack.add_child(button)
 
 	actions = VBoxContainer.new()
 	actions.add_theme_constant_override("separation", 3)
-	panel.add_child(actions)
+	stack.add_child(actions)
 	readout = Label.new()
 	readout.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	readout.add_theme_font_size_override("font_size", 12)
@@ -40,7 +51,7 @@ func _ready() -> void:
 	_add_action("Thêm 3 lượt nhặt đồ ở vòng sau", _add_next_round_items)
 	_add_action("Hạ nhà cái", _defeat_dealer)
 	actions.visible = false
-	visible = false
+	visible = true
 
 func _add_action(title: String, callback: Callable) -> void:
 	var action_button := Button.new()
@@ -51,16 +62,11 @@ func _add_action(title: String, callback: Callable) -> void:
 
 func _process(_delta: float) -> void:
 	var current := get_tree().current_scene
-	var found: ShellSpawner
-	if current != null:
-		found = _find_spawner(current)
-	if found != tracked_spawner:
-		tracked_spawner = found
-		visible = tracked_spawner != null
+	tracked_spawner = _find_spawner(current) if current != null else null
 	_refresh_readout()
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F6 and visible:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F6:
 		_toggle_cheat()
 		get_viewport().set_input_as_handled()
 
@@ -75,8 +81,9 @@ func _find_spawner(node: Node) -> ShellSpawner:
 
 func _toggle_cheat() -> void:
 	cheat_enabled = not cheat_enabled
-	button.text = "GIAN LẬN: BẬT" if cheat_enabled else "GIAN LẬN: TẮT"
+	button.text = "HACK: BẬT" if cheat_enabled else "HACK: TẮT"
 	actions.visible = cheat_enabled
+	panel_root.offset_bottom = 250 if cheat_enabled else 54
 	if cheat_enabled:
 		previous_mouse_mode = Input.mouse_mode
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -115,8 +122,7 @@ func _add_next_round_items() -> void:
 	if round_manager.currentRound + 1 >= round_manager.roundArray.size():
 		readout.text = "Không còn vòng kế để thêm vật phẩm."
 		return
-	var next_round := round_manager.currentRound + 1
-	var round_data = round_manager.roundArray[next_round]
+	var round_data = round_manager.roundArray[round_manager.currentRound + 1]
 	round_data.numberOfItemsToGrab = mini(round_data.numberOfItemsToGrab + 3, 8)
 	round_data.usingItems = true
 	readout.text = "Vòng sau: thêm tối đa 3 lượt nhặt đồ."
@@ -145,7 +151,7 @@ func _refresh_readout() -> void:
 		var display: Array[String] = []
 		for shell in sequence:
 			display.append("T" if shell == "live" else "R")
-	readout.text = "Băng đạn (T thật / R rỗng): " + " · ".join(PackedStringArray(display))
+		readout.text = "Băng đạn (T thật / R rỗng): " + " · ".join(PackedStringArray(display))
 	else:
 		var next_shell: String = sequence[0]
 		readout.text = "Đạn tiếp: ĐẠN THẬT" if next_shell == "live" else "Đạn tiếp: ĐẠN RỖNG"
