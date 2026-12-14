@@ -1,5 +1,9 @@
 class_name Board extends Node
 
+const LEADERBOARD_DATA_REQUEST_GLOBAL := 0
+const LEADERBOARD_DATA_REQUEST_GLOBAL_AROUND_USER := 1
+const LEADERBOARD_DATA_REQUEST_FRIENDS := 2
+
 @export var ach : Achievement
 @export var crt : CRT
 @export var save : SaveFileManager
@@ -11,7 +15,7 @@ var display_instances_act = []
 @export var nocon : Node3D
 @export var lock : Node3D
 var leaderboard_handle
-var details_max: int = Steam.setLeaderboardDetailsMax(2)
+var steam_api: Object
 var activeArray = []
 var active_result_array
 var active_entry_count = 0
@@ -19,9 +23,15 @@ var active_entry_count = 0
 func _ready():
 	display_instances_act = display_instances
 	ClearDisplay()
-	Steam.leaderboard_find_result.connect(_on_leaderboard_find_result)
-	Steam.leaderboard_score_uploaded.connect(_on_leaderboard_score_uploaded)
-	Steam.leaderboard_scores_downloaded.connect(_on_leaderboard_scores_downloaded)
+	steam_api = Engine.get_singleton("Steam")
+	if steam_api == null:
+		return
+	if steam_api.has_signal("leaderboard_find_result"):
+		steam_api.connect("leaderboard_find_result", _on_leaderboard_find_result)
+	if steam_api.has_signal("leaderboard_score_uploaded"):
+		steam_api.connect("leaderboard_score_uploaded", _on_leaderboard_score_uploaded)
+	if steam_api.has_signal("leaderboard_scores_downloaded"):
+		steam_api.connect("leaderboard_scores_downloaded", _on_leaderboard_scores_downloaded)
 	GetLeaderboard()
 
 func _process(delta):
@@ -38,9 +48,11 @@ var active_alias = ""
 var active_range1 = 0
 var active_range2 = 0
 func SetupLeaderboard():
+	if steam_api == null:
+		return
 	if (!initialsetup):
 		GetLeaderboard()
-		Steam.setLeaderboardDetailsMax(2)
+		steam_api.call("setLeaderboardDetailsMax", 2)
 		initialsetup = true
 		return
 	
@@ -80,7 +92,7 @@ func TurnOffDisplay():
 	crt.anim_iconfade.play("RESET")
 
 func UpdateDisplay():
-	if (crt.has_exited): return
+	if steam_api == null or crt.has_exited: return
 	var fs = false
 	Timeout(false)
 	nocon.material_override.albedo_color = Color(1, 1, 1, 0)
@@ -95,7 +107,7 @@ func UpdateDisplay():
 			result.global_rank = temp_rank
 	
 	if (checking_overview):
-		var id = Steam.getSteamID()
+		var id = steam_api.call("getSteamID")
 		var pos_current
 		var pos_max
 		pos_max = active_entry_count
@@ -135,7 +147,7 @@ func UpdateDisplay():
 		var scoretext : Label3D = display_instances_act[i].get_child(0)
 		var active_id = active_result_array[i].steam_id
 		var active_rank = active_result_array[i].global_rank
-		var playername = Steam.getFriendPersonaName(active_id)
+		var playername = steam_api.call("getFriendPersonaName", active_id)
 		var mainstring = "#" + str(active_rank) + " " + playername
 		var char_limit = 18
 		
@@ -165,12 +177,15 @@ func UpdateStats():
 		stat_totalCash.text = str(temp_data.total_cash)
 
 func GetLeaderboard():
-	Steam.findLeaderboard("double_or_nothing")
+	if steam_api != null:
+		steam_api.call("findLeaderboard", "double_or_nothing")
 
 func UploadScore(rounds_beat, visible_score, initial_score):
+	if steam_api == null:
+		return
 	var ar = PackedInt32Array([initial_score, rounds_beat])
 	var score_to_upload = initial_score * rounds_beat 
-	Steam.uploadLeaderboardScore(score_to_upload, true, ar, leaderboard_handle)
+	steam_api.call("uploadLeaderboardScore", score_to_upload, true, ar, leaderboard_handle)
 
 func _on_leaderboard_score_uploaded(success: int, this_handle: int, this_score: Dictionary) -> void:
 	if success == 1: 
@@ -188,19 +203,21 @@ func _on_leaderboard_find_result(handle: int, found: int) -> void:
 var checking_friends = false
 var checking_overview = false
 func DownloadEntries(range1 : int, range2 : int, alias : String):
+	if steam_api == null:
+		return
 	match alias:
 		"top":
 			checking_friends = false
 			checking_overview = false
-			Steam.downloadLeaderboardEntries(range1, range2, Steam.LEADERBOARD_DATA_REQUEST_GLOBAL)
+			steam_api.call("downloadLeaderboardEntries", range1, range2, LEADERBOARD_DATA_REQUEST_GLOBAL)
 		"overview":
 			checking_friends = false
 			checking_overview = true
-			Steam.downloadLeaderboardEntries(-4, 4, Steam.LEADERBOARD_DATA_REQUEST_GLOBAL_AROUND_USER)
+			steam_api.call("downloadLeaderboardEntries", -4, 4, LEADERBOARD_DATA_REQUEST_GLOBAL_AROUND_USER)
 		"friends":
 			checking_friends = true
 			checking_overview = false
-			Steam.downloadLeaderboardEntries(range1, range2, Steam.LEADERBOARD_DATA_REQUEST_FRIENDS)
+			steam_api.call("downloadLeaderboardEntries", range1, range2, LEADERBOARD_DATA_REQUEST_FRIENDS)
 
 var t = 0
 var max = 2
@@ -219,7 +236,7 @@ func _on_leaderboard_scores_downloaded(message: String, this_leaderboard_handle:
 	var leaderboard_handle: int = this_leaderboard_handle
 	
 	active_result_array = result
-	active_entry_count = Steam.getLeaderboardEntryCount(leaderboard_handle)
+	active_entry_count = steam_api.call("getLeaderboardEntryCount", leaderboard_handle)
 	
 	for this_result in result: if (print_cur <= print_max): print("leaderboard result (", print_cur, "/", print_max, ")", this_result); print_cur += 1
 	UpdateDisplay()
