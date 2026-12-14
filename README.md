@@ -1,40 +1,20 @@
-## Buckshot Roulette Mobile
+# gamehay
 
-Unofficial mobile port of the hit indie game Buckshot Roulette.
-This project is based on buckshot-decomp-private
-by @uncreativeCultist and adapted to run smoothly on mobile devices.
+Unofficial mobile port of Buckshot Roulette, based on buckshot-decomp-private by @uncreativeCultist.
 
-### Releases
+## Builds
 
-**Option 1: Stable Releases (Recommended)**  
-1. Go to the [Releases page](https://github.com/OfficiallyMelon/Buckshot-Roulette-Mobile/releases).  
-2. Download the latest stable APK/IPA build.  
-3. Install on your device.  
+- Download a stable APK/IPA from [Releases](https://github.com/Tienkj/gamehay/releases).
+- For the latest build, open [Actions](https://github.com/Tienkj/gamehay/actions), select a successful workflow run, and download its artifact.
 
-**Option 2: Latest Unstable Builds**  
-1. Go to the [Actions page](https://github.com/OfficiallyMelon/Buckshot-Roulette-Mobile/actions).  
-2. Select the most recent workflow run.  
-3. Scroll down to the **Artifacts** section.  
-4. Download the latest APK/IPA build directly.  
+## Build locally
 
-### Compiling
+1. Install Godot 4.3 and its export templates.
+2. Install and configure the Android SDK for Android export.
+3. Open this project in Godot, select **Project → Export → Android**, then choose **Export Project**.
 
-**Option 1: GitHub Actions (Recommended, easiest way)**  
-1. Fork or clone this repository.  
-2. Make any commit (or go to **Actions** → select the workflow → **Run workflow**).  
-3. Wait for the build to complete.  
-4. Download the compiled APK/IPA from the **Artifacts** section of the workflow run.  
+The Android preset targets ARM64. GitHub Actions checks out the project's Git LFS files before building.
 
-**Option 2: Local Build**  
-1. Install [Godot Engine 4.x](https://godotengine.org/download/archive/) (tested with **4.3 stable**).  
-2. Open the project in Godot.  
-3. Configure export settings for your target platform (Android/iOS).  
-4. Export the project as either an **APK** (Android) or **IPA** (iOS).
+## About
 
-### About
-
-Buckshot Roulette is a tense, luck-based game that turns Russian Roulette into a high-stakes casino experience. This port brings the same dark atmosphere and addictive gameplay to Mobile devices, while keeping things as close as possible to the original.
-
-### Disclaimer
-This is a fan-made project. All rights to Buckshot Roulette belong to the original developer. This repo exists for educational purposes and to make the game playable on iOS devices.
-This project is based on [buckshot-decomp-private](https://github.com/uncreativeCultist/buckshot-decomp-private) by [@uncreativeCultist](https://github.com/uncreativeCultist) and adapted to run smoothly on iOS devices.
+This fan-made project brings Buckshot Roulette to mobile. All rights to Buckshot Roulette belong to its original developer.
