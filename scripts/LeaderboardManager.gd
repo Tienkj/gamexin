@@ -23,9 +23,9 @@ var active_entry_count = 0
 func _ready():
 	display_instances_act = display_instances
 	ClearDisplay()
-	steam_api = Engine.get_singleton("Steam")
-	if steam_api == null:
+	if not Engine.has_singleton("Steam"):
 		return
+	steam_api = Engine.get_singleton("Steam")
 	if steam_api.has_signal("leaderboard_find_result"):
 		steam_api.connect("leaderboard_find_result", _on_leaderboard_find_result)
 	if steam_api.has_signal("leaderboard_score_uploaded"):
