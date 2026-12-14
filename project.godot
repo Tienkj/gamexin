@@ -22,6 +22,7 @@ boot_splash/minimum_display_time=3000
 
 GlobalSteam="*res://scripts/Steam.gd"
 GlobalVariables="*res://scripts/GlobalVariables.gd"
+CheatOverlay="*res://scripts/CheatOverlay.gd"
 
 [debug]
 
