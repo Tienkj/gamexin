@@ -20,10 +20,17 @@ jobs:
       APK_NAME: Buckshot-Roulette-Mobile.apk
 
     steps:
-      - name: Checkout project and Git LFS files
+      - name: Checkout project and Git LFS pointers
         uses: actions/checkout@v4
         with:
-          lfs: true
+          lfs: false
+
+      - name: Fetch original Git LFS assets
+        run: |
+          git remote add upstream https://github.com/OfficiallyMelon/Buckshot-Roulette-Mobile.git
+          git fetch --no-tags upstream f5d947cbca596e78092c14ee4cc9eb4089607d9d
+          git lfs fetch upstream f5d947cbca596e78092c14ee4cc9eb4089607d9d
+          git lfs checkout
 
       - name: Set up Java
         uses: actions/setup-java@v4
