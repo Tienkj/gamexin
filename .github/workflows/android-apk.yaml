@@ -1,0 +1,89 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    env:
+      GODOT_VERSION: "4.3"
+      APK_NAME: Buckshot-Roulette-Mobile.apk
+
+    steps:
+      - name: Checkout project and Git LFS files
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK components
+        run: sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Install Godot and Android export templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p tools/godot
+          curl -fsSL "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip" -o godot.zip
+          unzip -q godot.zip -d tools/godot
+          chmod +x "tools/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+
+          mkdir -p "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          curl -fsSL "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_export_templates.tpz" -o templates.tpz
+          unzip -q templates.tpz -d templates_unpacked
+          cp -R templates_unpacked/templates/* "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable/"
+
+      - name: Create temporary Android debug keystore
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/debug.keystore
+        run: |
+          keytool -genkeypair -v -keystore "$KEYSTORE_PATH" -storepass android \
+            -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 \
+            -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          preset = Path("export_presets.cfg")
+          text = preset.read_text()
+          text = text.replace(
+              "package/signed=false",
+              'package/signed=true\n'
+              + 'keystore/debug="' + os.environ["KEYSTORE_PATH"] + '"\n'
+              + 'keystore/debug_user="androiddebugkey"\n'
+              + 'keystore/debug_password="android"',
+          )
+          preset.write_text(text)
+          PY
+
+      - name: Import project assets
+        run: tools/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 --headless --editor --path . --import
+
+      - name: Export Android APK
+        run: tools/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 --headless --path . --export-debug Android "${APK_NAME}"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Buckshot-Roulette-Mobile-APK
+          path: ${{ env.APK_NAME }}
+          if-no-files-found: error
+          retention-days: 14
