@@ -2,7 +2,7 @@ class_name OptionsManager extends Node
 
 @export var controller : ControllerManager
 
-@export var defaultOption_language : String = "EN"
+@export var defaultOption_language : String = "VI"
 @export var defaultOption_windowed : bool
 @export var defaultOption_controllerActive : bool
 var defaultOption_inputmap_keyboard = {
@@ -42,10 +42,11 @@ var setting_inputmap_keyboard = {}
 var setting_inputmap_controller = {}
 var setting_volume = 1
 var setting_windowed = false
-var setting_language = "EN"
+var setting_language = "VI"
 var setting_controllerEnabled = false
 
 func _ready():
+	_setup_vietnamese_language_option()
 	LoadSettings()
 	if (!receivedFile):
 		setting_windowed = defaultOption_windowed
@@ -95,6 +96,59 @@ func AdjustLanguage(alias : String):
 	ApplySettings_language()
 	menu.ResetButtons()
 	return
+
+func _setup_vietnamese_language_option() -> void:
+	var current_scene := get_tree().current_scene
+	if current_scene == null:
+		return
+	var language_menu := current_scene.find_child("language", true, false) as Control
+	if language_menu == null or language_menu.get_node_or_null("true button_language vietnamese") != null:
+		return
+
+	var polish_label := language_menu.get_node_or_null("button_language polish") as Label
+	var polish_button := language_menu.get_node_or_null("true button_language polish") as Button
+	if polish_label == null or polish_button == null:
+		return
+
+	var vietnamese_label := polish_label.duplicate() as Label
+	vietnamese_label.name = "button_language vietnamese"
+	vietnamese_label.text = "TIẾNG VIỆT"
+	vietnamese_label.offset_top = 1000.0
+	vietnamese_label.offset_bottom = 1039.0
+	language_menu.add_child(vietnamese_label)
+
+	var vietnamese_button := polish_button.duplicate() as Button
+	vietnamese_button.name = "true button_language vietnamese"
+	vietnamese_button.offset_top = 1003.0
+	vietnamese_button.offset_bottom = 1011.0
+	var language_button := vietnamese_button.get_node("button class_language polish") as ButtonClass
+	language_button.name = "button class_language vietnamese"
+	language_button.alias = "VI"
+	language_button.ui = vietnamese_label
+	language_menu.add_child(vietnamese_button)
+
+	var labels: Array[Label] = []
+	var buttons: Array[Button] = []
+	for child in language_menu.get_children():
+		if child is Label and child.name.begins_with("button_language ") and child.name != "button_language return":
+			labels.append(child)
+		elif child is Button and child.name.begins_with("true button_language ") and child.name != "true button_language return":
+			buttons.append(child)
+	labels.sort_custom(func(a: Label, b: Label) -> bool: return a.offset_top < b.offset_top)
+	buttons.sort_custom(func(a: Button, b: Button) -> bool: return a.offset_top < b.offset_top)
+
+	for index in range(labels.size()):
+		var row_top := 20.0 + index * 25.5
+		labels[index].offset_top = row_top
+		labels[index].offset_bottom = row_top + 39.0
+		buttons[index].offset_top = row_top + 3.0
+		buttons[index].offset_bottom = row_top + 11.0
+		buttons[index].focus_neighbor_top = NodePath("../" + str(buttons[maxi(index - 1, 0)].name))
+		buttons[index].focus_neighbor_bottom = NodePath("../" + str(buttons[mini(index + 1, buttons.size() - 1)].name))
+
+	var return_button := language_menu.get_node("true button_language return") as Button
+	return_button.focus_neighbor_top = NodePath("../" + str(buttons.back().name))
+	return_button.focus_neighbor_bottom = NodePath("../" + str(buttons.front().name))
 
 func ApplySettings_volume():
 	AudioServer.set_bus_volume_db(0, linear_to_db(setting_volume))
@@ -185,7 +239,8 @@ func SaveSettings():
 		"setting_language" : setting_language,
 		"setting_controllerEnabled" : setting_controllerEnabled,
 		"setting_inputmap_keyboard": setting_inputmap_keyboard,
-		"setting_inputmap_controller": setting_inputmap_controller
+		"setting_inputmap_controller": setting_inputmap_controller,
+		"vi_locale_migration_v1": true
 	}
 	var file = FileAccess.open(savePath, FileAccess.WRITE)
 	file.store_var(data)
@@ -199,6 +254,9 @@ func LoadSettings():
 		setting_volume = data.setting_volume
 		setting_windowed = data.setting_windowed
 		setting_language = data.setting_language
+		var migrate_to_vietnamese: bool = not data.get("vi_locale_migration_v1", false) and setting_language == "EN"
+		if migrate_to_vietnamese:
+			setting_language = "VI"
 		setting_controllerEnabled = data.setting_controllerEnabled
 		setting_inputmap_keyboard = data.setting_inputmap_keyboard
 		setting_inputmap_controller = data.setting_inputmap_controller
@@ -209,4 +267,6 @@ func LoadSettings():
 		ApplySettings_language()
 		ApplySettings_controller()
 		ApplySettings_inputmap()
+		if migrate_to_vietnamese:
+			SaveSettings()
 		receivedFile = true

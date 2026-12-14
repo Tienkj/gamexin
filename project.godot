@@ -22,6 +22,7 @@ boot_splash/minimum_display_time=3000
 
 GlobalSteam="*res://scripts/Steam.gd"
 GlobalVariables="*res://scripts/GlobalVariables.gd"
+VietnameseFontFallback="*res://scripts/VietnameseFontFallback.gd"
 CheatOverlay="*res://scripts/CheatOverlay.gd"
 
 [debug]
@@ -433,17 +434,18 @@ debug_b={
 [internationalization]
 
 locale/translation_remaps={}
-locale/translations=PackedStringArray("res://localization/Buckshot Roulette - Localization Sheet - Sheet28.BR.translation", "res://localization/Buckshot Roulette - Localization Sheet - Sheet28.DE.translation", "res://localization/Buckshot Roulette - Localization Sheet - Sheet28.EE.translation", "res://localization/Buckshot Roulette - Localization Sheet - Sheet28.EN.translation", "res://localization/Buckshot Roulette - Localization Sheet - Sheet28.ES.translation", "res://localization/Buckshot Roulette - Localization Sheet - Sheet28.FR.translation", "res://localization/Buckshot Roulette - Localization Sheet - Sheet28.IT.translation", "res://localization/Buckshot Roulette - Localization Sheet - Sheet28.JA.translation", "res://localization/Buckshot Roulette - Localization Sheet - Sheet28.KO.translation", "res://localization/Buckshot Roulette - Localization Sheet - Sheet28.PL.translation", "res://localization/Buckshot Roulette - Localization Sheet - Sheet28.PT.translation", "res://localization/Buckshot Roulette - Localization Sheet - Sheet28.RU.translation", "res://localization/Buckshot Roulette - Localization Sheet - Sheet28.TR.translation", "res://localization/Buckshot Roulette - Localization Sheet - Sheet28.UA.translation", "res://localization/Buckshot Roulette - Localization Sheet - Sheet28.ZHS.translation", "res://localization/Buckshot Roulette - Localization Sheet - Sheet28.ZHT.translation")
+locale/translations=PackedStringArray("res://localization/Buckshot Roulette - Localization Sheet - Sheet28.BR.translation", "res://localization/Buckshot Roulette - Localization Sheet - Sheet28.DE.translation", "res://localization/Buckshot Roulette - Localization Sheet - Sheet28.EE.translation", "res://localization/Buckshot Roulette - Localization Sheet - Sheet28.EN.translation", "res://localization/Buckshot Roulette - Localization Sheet - Sheet28.ES.translation", "res://localization/Buckshot Roulette - Localization Sheet - Sheet28.FR.translation", "res://localization/Buckshot Roulette - Localization Sheet - Sheet28.IT.translation", "res://localization/Buckshot Roulette - Localization Sheet - Sheet28.JA.translation", "res://localization/Buckshot Roulette - Localization Sheet - Sheet28.KO.translation", "res://localization/Buckshot Roulette - Localization Sheet - Sheet28.PL.translation", "res://localization/Buckshot Roulette - Localization Sheet - Sheet28.PT.translation", "res://localization/Buckshot Roulette - Localization Sheet - Sheet28.RU.translation", "res://localization/Buckshot Roulette - Localization Sheet - Sheet28.TR.translation", "res://localization/Buckshot Roulette - Localization Sheet - Sheet28.UA.translation", "res://localization/Buckshot Roulette - Localization Sheet - Sheet28.ZHS.translation", "res://localization/Buckshot Roulette - Localization Sheet - Sheet28.ZHT.translation", "res://localization/Vietnamese.translation")
 locale/locale_filter_mode=0
 
 [rendering]
 
 occlusion_culling/bvh_build_quality=1
-renderer/rendering_method.mobile="forward_plus"
+renderer/rendering_method.mobile="mobile"
 renderer/rendering_method.web="forward_plus"
 textures/vram_compression/import_etc2_astc=true
 textures/webp_compression/compression_method=4
-lights_and_shadows/directional_shadow/size.mobile=1024
+lights_and_shadows/directional_shadow/size.mobile=512
+rendering/scaling_3d/scale=0.85
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality=0
 lights_and_shadows/positional_shadow/soft_shadow_filter_quality=0
 reflections/sky_reflections/ggx_samples=16
@@ -462,4 +464,4 @@ environment/volumetric_fog/volume_size=16
 environment/volumetric_fog/volume_depth=16
 environment/volumetric_fog/use_filter=0
 occlusion_culling/use_occlusion_culling=true
-lights_and_shadows/positional_shadow/atlas_size.mobile=1024
+lights_and_shadows/positional_shadow/atlas_size.mobile=512

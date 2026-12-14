@@ -3,6 +3,7 @@ extends CanvasLayer
 var cheat_enabled := false
 var show_full_magazine := false
 var tracked_spawner: ShellSpawner
+var tracked_scene: Node
 var panel_root: PanelContainer
 var button: Button
 var readout: Label
@@ -62,8 +63,11 @@ func _add_action(title: String, callback: Callable) -> void:
 
 func _process(_delta: float) -> void:
 	var current := get_tree().current_scene
-	tracked_spawner = _find_spawner(current) if current != null else null
-	_refresh_readout()
+	if current != tracked_scene or (tracked_spawner != null and not is_instance_valid(tracked_spawner)):
+		tracked_scene = current
+		tracked_spawner = _find_spawner(current) if current != null else null
+	if cheat_enabled:
+		_refresh_readout()
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F6:

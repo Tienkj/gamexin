@@ -15,10 +15,3 @@ class_name RoundClass extends Resource
 @export var insertingInRandomOrder : bool
 @export var numberOfItemsToGrab : int
 @export var hasIntro2 : bool
-
-func _ready():
-	pass
-
-
-func _process(delta):
-	pass

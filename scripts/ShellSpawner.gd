@@ -21,13 +21,6 @@ var sequenceArray : Array[String]
 var shellBranch : ShellClass
 var spawnedShellObjectArray = []
 
-func _ready():
-	pass
-
-
-func _process(delta):
-	pass
-
 var skipDialoguePresented = false
 func MainShellRoutine():
 	if (roundManager.playerData.currentBatchIndex != 0):
@@ -93,7 +86,7 @@ func MainShellRoutine():
 
 func CheckBackdropScaling():
 	var curloc = TranslationServer.get_locale()
-	var localesToScale = ["FR", "IT", "DE", "ES", "ES LATAM", "BR", "PT"]
+	var localesToScale = ["FR", "IT", "DE", "ES", "ES LATAM", "BR", "PT", "VI"]
 	for l in localesToScale:
 		if (curloc == l):
 			return true
