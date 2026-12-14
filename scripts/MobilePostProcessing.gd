@@ -7,8 +7,19 @@ func _ready() -> void:
 		get_tree().node_added.connect(_on_node_added)
 
 func _on_node_added(node: Node) -> void:
+	if node is OmniLight3D or node is SpotLight3D or node is GPUParticles3D:
+		call_deferred("_apply_mobile_performance_settings", node)
 	if node.name == "post processing":
 		call_deferred("_merge_post_process_passes", node)
+
+func _apply_mobile_performance_settings(node: Node) -> void:
+	if not is_instance_valid(node) or node.has_meta("mobile_performance_applied"):
+		return
+	node.set_meta("mobile_performance_applied", true)
+	if node is OmniLight3D or node is SpotLight3D:
+		node.shadow_enabled = false
+	elif node is GPUParticles3D:
+		node.amount = maxi(1, int(node.amount * 0.6))
 
 func _merge_post_process_passes(post_processing: Node) -> void:
 	if not is_instance_valid(post_processing):
