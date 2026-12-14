@@ -1,20 +1,24 @@
-# gamehay
+# Buckshot Roulette – Bản Việt hóa (không chính thức)
 
-Unofficial mobile port of Buckshot Roulette, based on buckshot-decomp-private by @uncreativeCultist.
+Dự án của người hâm mộ, **Việt hóa bởi [Tienkj](https://github.com/Tienkj)**, đưa Buckshot Roulette lên điện thoại.
 
-## Builds
+Dựa trên `buckshot-decomp-private` của @uncreativeCultist.
 
-- Download a stable APK/IPA from [Releases](https://github.com/Tienkj/gamehay/releases).
-- For the latest build, open [Actions](https://github.com/Tienkj/gamehay/actions), select a successful workflow run, and download its artifact.
+## Tính năng
 
-## Build locally
+- Giao diện và nội dung tiếng Việt
+- Hỗ trợ Android (ARM64)
+- Thêm menu hack
 
-1. Install Godot 4.3 and its export templates.
-2. Install and configure the Android SDK for Android export.
-3. Open this project in Godot, select **Project → Export → Android**, then choose **Export Project**.
+## Tự build từ mã nguồn
 
-The Android preset targets ARM64. GitHub Actions checks out the project's Git LFS files before building.
+1. Cài Godot 4.3 và export templates tương ứng.
+2. Cài và cấu hình Android SDK để export cho Android.
+3. Tải mã nguồn, gồm cả các file Git LFS (`git lfs pull`).
+4. Mở dự án bằng Godot, chọn **Project → Export → Android**, rồi chọn **Export Project**.
 
-## About
+## Bản quyền
 
-This fan-made project brings Buckshot Roulette to mobile. All rights to Buckshot Roulette belong to its original developer.
+Đây là dự án phi chính thức, không liên kết với nhà phát triển hay nhà phát hành của Buckshot Roulette và không được họ xác nhận. Mọi quyền đối với Buckshot Roulette thuộc về nhà phát triển gốc.
+
+Nếu bạn thích trò chơi, hãy mua bản chính thức để ủng hộ tác giả.
